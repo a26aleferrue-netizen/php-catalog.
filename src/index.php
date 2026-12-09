@@ -1,22 +1,58 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', '1');
 
-$titol = "La meva primera aplicació PHP";
-$quantitat = 5;
-$preu = 20;
-$total = $quantitat * $preu;
+// Connectem amb MySQL
+require "db.php";
+
+// Consultem tots els videojocs
+$sql = "SELECT * FROM games ORDER BY id DESC";
+
+$stmt = $pdo->query($sql);
+
+// Recuperem els resultats en un array
+$games = $stmt->fetchAll();
+
+require "header.php";
+
 ?>
-<!DOCTYPE html>
-<html lang="ca">
-<head>
-    <meta charset="UTF-8">
-    <title>Primers passos amb PHP</title>
-</head>
-<body>
-    <h1><?= $titol ?></h1>
-    <p>Quantitat: <?= $quantitat ?></p>
-    <p>Preu unitari: <?= $preu ?> €</p>
-    <p>Total: <?= $total ?> €</p>
-</body>
-</html>
+
+<h1>La meva col·lecció de videojocs</h1>
+
+<?php if (count($games) === 0): ?>
+
+    <p>Encara no has afegit cap videojoc.</p>
+
+<?php else: ?>
+
+    <?php foreach ($games as $game): ?>
+
+        <article class="game">
+
+            <h2>
+                <?= htmlspecialchars($game["title"]) ?>
+            </h2>
+
+            <p>
+                <strong>Gènere:</strong>
+                <?= htmlspecialchars($game["genre"]) ?>
+            </p>
+
+            <p>
+                <strong>Estat:</strong>
+                <?= htmlspecialchars($game["status"]) ?>
+            </p>
+
+            <p>
+                <?= nl2br(htmlspecialchars($game["description"])) ?>
+            </p>
+
+            <small>
+                Afegit el: <?= $game["created_at"] ?>
+            </small>
+
+        </article>
+
+    <?php endforeach; ?>
+
+<?php endif; ?>
+
+<?php include "footer.php"; ?>
